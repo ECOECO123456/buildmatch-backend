@@ -1,0 +1,4 @@
+target/
+*.class
+serviceAccountKey.json
+src/main/resources/serviceAccountKey.json
