@@ -1,6 +1,7 @@
 package com.buildmatch.backend.service;
 
 import com.buildmatch.backend.model.PaymentEmailRequest;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -97,6 +98,16 @@ public class EmailService {
                 && response.statusCode() != 201) {
             throw new IllegalStateException("Mailjet email failed: "
                     + response.statusCode() + " " + response.body());
+        }
+
+        // Message status
+        JsonNode messages = objectMapper.readTree(response.body())
+                .path("Messages");
+        String messageStatus = messages.isArray() && messages.size() > 0
+                ? messages.get(0).path("Status").asText("") : "";
+        if (!"success".equalsIgnoreCase(messageStatus)) {
+            throw new IllegalStateException("Mailjet email failed: "
+                    + response.body());
         }
     }
 
